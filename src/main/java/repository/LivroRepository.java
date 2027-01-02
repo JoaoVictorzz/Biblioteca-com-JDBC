@@ -54,4 +54,40 @@ public class LivroRepository {
         }
         return livros;
     }
+
+    public static Livro findById(int id) {
+        String sql = "SELECT * FROM biblioteca.livro where id = ?;";
+        try(Connection c = ConnectionFactory.getConnection();
+            PreparedStatement ps = criarPreparedStatementFindById(c, sql, id);
+            ResultSet rs = ps.executeQuery()) {
+
+            if(!rs.next()) {
+                throw new IllegalArgumentException("ID INVÁLIDO");
+            }
+
+            int idd = rs.getInt("id");
+            String autor = rs.getString("autor");
+            String titulo = rs.getString("titulo");
+            Integer ano = rs.getInt("ano_publicacao");
+            String isbn = rs.getString("ISBN");
+
+            return Livro.builder().
+                    id(idd).
+                    autor(autor).
+                    titulo(titulo).
+                    ano_publicacao(ano).
+                    isbn(isbn).
+                    build();
+        }
+        catch(SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public static PreparedStatement criarPreparedStatementFindById(Connection c, String sql, int id) throws SQLException {
+        PreparedStatement ps = c.prepareStatement(sql);
+        ps.setInt(1, id);
+        return ps;
+    }
 }
